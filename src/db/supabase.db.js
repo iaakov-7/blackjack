@@ -1,4 +1,9 @@
 import { createClient } from "@supabase/supabase-js";
-import "dotenv/config";
+import dotenv from "dotenv";
 
-const supabase = createClient(process.env.SUPA_URL, process.env.SUPA_KEY);
+dotenv.config({ path: "../.env" });
+
+export const supabase = createClient(
+  process.env.SUPA_URL,
+  process.env.SUPA_KEY,
+);
