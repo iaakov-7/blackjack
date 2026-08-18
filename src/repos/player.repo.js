@@ -9,4 +9,10 @@ async function createPlayer() {
   return data[0];
 }
 
-export const playerRepository = { createPlayer };
+async function selectById(id) {
+  const { data, error } = await supabase.from("players").select().eq("id", id);
+  if (error) console.log(error);
+  return data[0];
+}
+
+export const playerRepository = { createPlayer, selectById };

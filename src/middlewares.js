@@ -1,3 +1,5 @@
+import { playerRepository } from "./repos/player.repo.js";
+
 export function errorHandler(err, req, res, next) {
   if (err) {
     return res.status(err.statusCode || 500).json({
@@ -7,7 +9,14 @@ export function errorHandler(err, req, res, next) {
   }
 }
 
-export function identification(req, res, next) {
+export async function identification(req, res, next) {
   const playerId = req.headers.playerid;
+  const result = await playerRepository.selectById(playerId);
+  if (!result) {
+    const error = new Error("Player does not exist");
+    error.statusCode = 401;
+    throw error;
+  }
+  req.player = result;
   next();
 }
