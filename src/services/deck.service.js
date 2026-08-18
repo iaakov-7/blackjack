@@ -1,0 +1,31 @@
+const ranks = [2, 3, 4, 5, 6, 7, 8, 9, 10, "J", "Q", "K", "A"];
+const suits = ["hearts", "diamonds", "clubs", "spades"];
+
+export function createCard() {
+  return {
+    rank: ranks[Math.floor(Math.random() * ranks.length)],
+    suit: suits[Math.floor(Math.random() * suits.length)],
+  };
+}
+
+export function calculateHand(cards) {
+  let aces = 0;
+  let hand = 0;
+  for (const card of cards) {
+    if (typeof card.rank === "number") {
+      hand += card.rank;
+    } else if (card.rank === "J" || card.rank === "K" || card.rank === "Q") {
+      hand += 10;
+    } else if (card.rank === "A") {
+      hand += 11;
+      aces += 1;
+    }
+  }
+  while (aces > 0) {
+    if (hand > 21) {
+      hand -= 10;
+      aces--;
+    }
+  }
+  return hand;
+}
