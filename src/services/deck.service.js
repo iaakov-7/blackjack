@@ -25,7 +25,24 @@ export function calculateHand(cards) {
     if (hand > 21) {
       hand -= 10;
       aces--;
-    }
+    } else break;
   }
   return hand;
+}
+
+export function calculateWiner(handDealer, handPlayer, chips, bet) {
+  let status;
+  if (handDealer > 21) {
+    status = "dealer_bust";
+    chips += bet * 2;
+  } else if (handDealer > handPlayer) {
+    status = "dealer_win";
+  } else if (handPlayer > handDealer) {
+    status = "player_win";
+    chips += bet * 2;
+  } else if (handDealer === handPlayer) {
+    status = "push";
+    chips += bet;
+  }
+  return [chips, status];
 }

@@ -27,6 +27,17 @@ async function appendCardToPlayer(playerId, newCard) {
   return result;
 }
 
+async function appendCardToDealer(playerId, newCard) {
+  const result = await collection.findOneAndUpdate(
+    { playerId: playerId, status: "in_progress" },
+    {
+      $push: { dealerCards: newCard },
+    },
+    { returnDocument: "after" },
+  );
+  return result;
+}
+
 async function updateStatus(playerId, status) {
   const result = await collection.findOneAndUpdate(
     { playerId: playerId, status: "in_progress" },
@@ -41,4 +52,5 @@ export const roundsReository = {
   findInProgress,
   appendCardToPlayer,
   updateStatus,
+  appendCardToDealer,
 };

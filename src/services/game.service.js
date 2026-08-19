@@ -1,9 +1,16 @@
 import { roundsReository } from "../repos/rounds.repo.js";
 import { playerRepository } from "../repos/player.repo.js";
-import { createCard, calculateHand } from "../services/deck.service.js";
+import {
+  createCard,
+  calculateHand,
+  calculateWiner,
+} from "../services/deck.service.js";
 import { validateBet } from "../validations.js";
 
-export function createService(repository = roundsReository) {
+export function createService(
+  repository = roundsReository,
+  plRepository = playerRepository,
+) {
   async function createRound(playerId, bet, player) {
     const roundInProgress = await repository.findInProgress(playerId);
     if (roundInProgress) {
@@ -26,7 +33,7 @@ export function createService(repository = roundsReository) {
     };
     const roundId = await repository.create(round);
     const chips = player.chips - bet;
-    const updatdChips = await playerRepository.updateChips(chips, playerId);
+    const updatdChips = await plRepository.updateChips(chips, playerId);
     return {
       roundId,
       playerCards: round.playerCards,
@@ -59,5 +66,55 @@ export function createService(repository = roundsReository) {
       chips: player.chips,
     };
   }
-  return { createRound, hit };
+
+  async function stand(playerId, player) {
+    let roundInProgress = await repository.findInProgress(playerId);
+    if (!roundInProgress) {
+      const error = new Error("There is no round in progres");
+      error.statusCode = 404;
+      throw error;
+    }
+    let handDealer = calculateHand(roundInProgress.dealerCards);
+    while (handDealer < 17) {
+      const newCard = createCard();
+      roundInProgress = await repository.appendCardToDealer(playerId, newCard);
+      handDealer = calculateHand(roundInProgress.dealerCards);
+      if (handDealer > 21) {
+        break;
+      }
+    }
+    const oldChips = player.chips;
+    const bet = roundInProgress.bet;
+    const handPlayer = calculateHand(roundInProgress.playerCards);
+    const [newChips, status] = calculateWiner(
+      handDealer,
+      handPlayer,
+      oldChips,
+      bet,
+    );
+    const updatedStatus = await repository.updateStatus(playerId, status);
+    const updateChips = await plRepository.updateChips(newChips, playerId);
+    return {
+      playerCards: roundInProgress.playerCards,
+      dealerCards: roundInProgress.dealerCards,
+      playerTotal: handPlayer,
+      dealerTotal: handDealer,
+      status: status,
+      chips: newChips,
+    };
+  }
+  async function getOpenRound(playerId) {
+    const roundInProgress = await repository.findInProgress(playerId);
+    if (!roundInProgress) {
+      return { round: null };
+    }
+    return {
+      roundId: roundInProgress._id,
+      playerCards: roundInProgress.playerCards,
+      dealerUpCard: roundInProgress.dealerCards,
+      bet: roundInProgress.bet,
+      status: roundInProgress.status,
+    };
+  }
+  return { createRound, hit, stand, getOpenRound };
 }
