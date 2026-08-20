@@ -59,9 +59,14 @@ export function createService(
     if (hand > 21) {
       updated = await repository.updateStatus(playerId, "player_bust");
     }
+    const dealerCards =
+      updated.status === "player_bust"
+        ? updated.dealerCards
+        : [updated.dealerCards[0]];
     return {
       playerCards: updated.playerCards,
       playerTotal: hand,
+      dealerCards,
       status: updated.status,
       chips: player.chips,
     };
@@ -103,7 +108,7 @@ export function createService(
       chips: newChips,
     };
   }
-  async function getOpenRound(playerId) {
+  async function getOpenRound(playerId, player) {
     const roundInProgress = await repository.findInProgress(playerId);
     if (!roundInProgress) {
       return { round: null };
@@ -111,9 +116,10 @@ export function createService(
     return {
       roundId: roundInProgress._id,
       playerCards: roundInProgress.playerCards,
-      dealerUpCard: roundInProgress.dealerCards,
+      dealerUpCard: roundInProgress.dealerCards[0],
       bet: roundInProgress.bet,
       status: roundInProgress.status,
+      chips: player.chips,
     };
   }
   return { createRound, hit, stand, getOpenRound };

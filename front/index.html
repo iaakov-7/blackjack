@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="style.css" />
+    <title>Document</title>
+  </head>
+  <body>
+    <main id="containerGame">
+      <header>
+        <h1>משחק בלאק ג'ק</h1>
+        <div id="statusChipsAndBet">
+          <p id="chips">0 צ'יפים</p>
+          <p id="betAmount">סכום התערבות 0</p>
+        </div>
+        <p id="message"></p>
+      </header>
+      <section id="decks">
+        <div id="dealerCards"></div>
+        <div id="playerCards"></div>
+      </section>
+      <section id="startRounSection">
+        <input type="number" value="50" min="1" step="10" />
+        <button id="startRoundBtn">התחל סבב</button>
+      </section>
+      <section id="gameBtns" class="hidden">
+        <button id="hitBtn">משוך קלף</button>
+        <button id="standBtn">עצור</button>
+      </section>
+      <section id="playAgine" class="hidden">
+        <button id="playAgineBtn">שחק שוב</button>
+      </section>
+    </main>
+  </body>
+  <script src="script.js"></script>
+</html>

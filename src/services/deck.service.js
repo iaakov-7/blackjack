@@ -1,5 +1,5 @@
-const ranks = [2, 3, 4, 5, 6, 7, 8, 9, 10, "J", "Q", "K", "A"];
-const suits = ["hearts", "diamonds", "clubs", "spades"];
+const ranks = [2, 3, 4, 5, 6, 7, 8, 9, 0, "J", "Q", "K", "A"];
+const suits = ["H", "D", "C", "S"];
 
 export function createCard() {
   return {
@@ -13,7 +13,9 @@ export function calculateHand(cards) {
   let hand = 0;
   for (const card of cards) {
     if (typeof card.rank === "number") {
-      hand += card.rank;
+      if (card.rank === 0) {
+        hand += 10;
+      } else hand += card.rank;
     } else if (card.rank === "J" || card.rank === "K" || card.rank === "Q") {
       hand += 10;
     } else if (card.rank === "A") {

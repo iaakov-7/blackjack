@@ -27,6 +27,6 @@ export async function handleStand(req, res) {
 export async function handleGetRound(req, res) {
   const player = req.player;
   const playerId = player.id;
-  const result = await gameService.getOpenRound(playerId);
+  const result = await gameService.getOpenRound(playerId, player);
   res.json(result);
 }

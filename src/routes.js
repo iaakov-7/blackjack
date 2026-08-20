@@ -10,7 +10,7 @@ import {
 
 export const router = express.Router();
 
-router.post("/start-game", identification, async (req, res) => {
+router.post("/start-game", async (req, res) => {
   const result = await playerRepository.createPlayer();
   res.status(201).json({ playerId: result["id"], chips: result["chips"] });
 });

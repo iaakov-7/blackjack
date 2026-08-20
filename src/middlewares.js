@@ -11,7 +11,7 @@ export function errorHandler(err, req, res, next) {
 }
 
 export async function identification(req, res, next) {
-  const playerId = req.headers.playerid;
+  const playerId = req.headers["x-player-id"];
   const result = await playerRepository.selectById(playerId);
   if (!result) {
     const error = new Error("Player does not exist");
